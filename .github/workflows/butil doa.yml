@@ -1,10 +1,12 @@
-Enter
+
 name: Build F3X DNS Lock APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches:
+      - main
+      - master
 
 jobs:
   build:
@@ -14,10 +16,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Android project ZIP
+      - name: Extract Android project
         run: |
           unzip -o F3X-DNS-Lock-GitHub-Build.zip -d extracted
-          cp -r extracted/* .
+          cp -r extracted/F3X-DNS-Lock/. .
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -28,7 +30,11 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Gradle
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
@@ -41,3 +47,5 @@ jobs:
         with:
           name: F3X-DNS-Lock-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+
+    
